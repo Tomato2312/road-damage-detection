@@ -1,0 +1,889 @@
+\documentclass[12pt, a4paper]{report}  
+% Các gói cần thiết  
+\usepackage[english]{babel}
+\usepackage{amsmath, amssymb} % Toán học  
+\usepackage{graphicx} % Hình ảnh  
+\usepackage{float} % Định vị hình ảnh  
+\usepackage{hyperref} % Liên kết trong tài liệu  
+\usepackage{fancyhdr} % Định dạng đầu trang, cuối trang  
+\usepackage{geometry} % Căn lề  
+\geometry{left=3cm, right=2.5cm, top=2.5cm, bottom=2.5cm}  
+\usepackage{titlesec} % Tuỳ chỉnh tiêu đề chương, mục  
+\usepackage{listings} % Mã nguồn  
+\usepackage{xcolor}  
+\usepackage{booktabs}   % Định dạng đường kẻ chuẩn \toprule, \midrule, \bottomrule
+\usepackage{tabularx}   % Kích hoạt môi trường bảng tự động căn đều tabularx
+\usepackage{array}      % Hỗ trợ bộ lọc cấu trúc cột >{\...}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+\usepackage{etoolbox}
+\usepackage{subcaption}
+\usepackage{ragged2e}
+\usepackage{natbib}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\makeatletter
+\patchcmd{\chapter}{\if@openright\cleardoublepage\else\clearpage\fi}{}{}{}
+\makeatother
+
+\lstset{  
+    language=Python,              % Language of the code  
+    basicstyle=\ttfamily\footnotesize, % Use small monospaced font  
+    keywordstyle=\color{blue}\bfseries, % Keywords in blue and bold  
+    commentstyle=\color{green},    % Comments in green  
+    stringstyle=\color{red},       % Strings in red  
+    backgroundcolor=\color{white}, % Background color for the code block  
+    breaklines=true,               % Automatically break long lines  
+    numbers=left,                  % Line numbers on the left  
+    numberstyle=\tiny\color{gray}, % Line numbers in tiny and gray  
+    stepnumber=1,                  % Number every line  
+    numbersep=5pt,                 % Distance from line numbers to code  
+    frame=single,                  % Add a border around the code block  
+    captionpos=b,                  % Position of the caption (bottom)  
+    keepspaces=true,               % Preserve spaces in code  
+    showstringspaces=false         % Don't show spaces in strings  
+}  
+
+% Thiết lập tiêu đề chương  
+\titleformat{\chapter}[hang]  
+{\bfseries\Large}  
+{\thechapter.}{1em}{}  
+
+% Header and Footer  
+\pagestyle{fancy}  
+\fancyhf{}  
+\fancyhead[L]{\leftmark}  
+\fancyhead[R]{\thepage}  
+
+% Thiết lập hyperlink màu  
+\hypersetup{  
+    colorlinks=true,  
+    linkcolor=blue,  
+    filecolor=magenta,      
+    urlcolor=cyan,  
+    pdftitle={Mẫu Báo Cáo},  
+    pdfpagemode=FullScreen,  
+}  
+
+% Mã nguồn hiển thị đẹp  
+\lstset{  
+    basicstyle=\ttfamily\small,  
+    breaklines=true,  
+    frame=single,  
+    numbers=left,  
+    numberstyle=\tiny,  
+    captionpos=b,  
+}  
+
+\begin{document}
+
+% =====================================================================
+% COVER PAGE
+% =====================================================================
+\begin{titlepage}
+    \centering
+    \vspace*{0.5cm}
+    {\Large \textbf{VIETNAM NATIONAL UNIVERSITY, HANOI}}\\[0.2cm]
+    {\Large \textbf{INTERNATIONAL SCHOOL}}\\[3cm]
+    
+    \includegraphics[width=0.3\textwidth]{logo.jpg}\\[3cm] % Logo phía trên
+
+    {\Huge \textbf{FINAL COURSE REPORT}}\\[0.7cm]
+    {\LARGE \textbf{Road Damage Detection for Smart Transportation Using Ultralytics}}\\[0.5cm]
+    {\large \textit{A comparative study of YOLOv8n, YOLOv8s, YOLO11n, and YOLO11s}}\\[1.5cm]
+
+    \begin{tabular}{rl}
+        \textbf{Instructor:} & {Kim Dinh Thai} \\
+        \textbf{Course section:} & {Computer Vision / INS3155} \\
+        \textbf{Group:} & {Group 8} \\
+        \textbf{Submission date:} & {07/06/2026} \\
+    \end{tabular}
+
+    \vfill
+    {\large \textbf{Hanoi, \the\year}}
+\end{titlepage}
+
+% =====================================================================
+% GROUP MEMBERS
+% =====================================================================
+\section*{Group Members and Contribution Statement}
+\addcontentsline{toc}{section}{Group Members and Contribution Statement}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Group members and contribution percentages.}
+\label{tab:member_contribution}
+
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\linewidth}{|c|p{0.22\linewidth}|c|X|c|}
+\hline
+\textbf{No.} & \textbf{Full Name} & \textbf{Student ID} & \textbf{Assigned Tasks} & \textbf{Contribution} \\
+\hline
+1 & Nguyen Ha Tien Loc & 23070419 
+& Dataset preparation; YOLOv8n, YOLOv8s, and YOLO11s training; notebook implementation; report writing 
+& 40\% \\
+\hline
+2 & Do Huy Hieu & 23070325 
+& YOLO11n training; evaluation; result collection; visualization; slide preparation 
+& 30\% \\
+\hline
+3 & Hoang Minh Hieu & 23070492 
+& Report writing; YOLO11s training; slide preparation; error analysis; final checking 
+& 30\% \\
+\hline
+\end{tabularx}
+\end{table}
+
+All members confirm that the reported experimental results were taken from the executed Jupyter Notebook, training logs, validation outputs, saved Ultralytics result files, and FPS benchmark on the fixed test set.
+
+\newpage
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+% =====================================================================
+
+Road surface damage such as cracks, potholes, and pavement defects can reduce driving safety, increase vehicle maintenance costs, and create additional workload for transportation authorities. Manual inspection is time-consuming and difficult to scale across large road networks. This project investigates an object detection approach for road damage detection in smart transportation using the Ultralytics framework. Four YOLO variants are compared: YOLOv8n, YOLOv8s, YOLO11n, and YOLO11s. The main objective is to evaluate the trade-off between detection accuracy and computational efficiency for practical deployment. The dataset is prepared in YOLO annotation format and divided into training, validation, and testing subsets. Each model is trained under a consistent experimental protocol and evaluated using validation precision, recall, F1-score, mAP@0.5, mAP@0.5:0.95, parameter count, and inference speed on the fixed test set. Quantitative comparison is supported by training curves, confusion matrices, precision-recall curves, F1 curves, confusion matrices, and prediction examples on validation images and custom Streamlit inputs. The experimental results show that YOLO11s achieved the best detection accuracy with the highest mAP@0.5:0.95 of 0.5698, while YOLOv8s provided the best speed-accuracy trade-off with the highest FPS of 16.31 and a competitive mAP@0.5:0.95 of 0.5529.
+
+\noindent\textbf{Keywords:} road damage detection; object detection; YOLO; Ultralytics; smart transportation; mAP; real-time inference
+
+\newpage
+
+% =====================================================================
+\chapter{Introduction}
+% =====================================================================
+
+Road infrastructure is a critical component of smart transportation systems. Damaged pavement, cracks, and potholes can affect traffic safety, driving comfort, and infrastructure maintenance planning. Traditional road inspection is often performed manually or with specialized survey vehicles. Although these approaches can be accurate, they are expensive, slow, and difficult to apply frequently over large areas. A camera-based computer vision system can support faster and more scalable inspection by automatically locating and classifying visible road damage from images.
+
+Road damage detection is naturally formulated as an object detection problem. Given an input road image, the system must localize each damaged region with a bounding box and assign a damage class label. Compared with image-level classification, object detection provides more useful information because road managers need to know not only whether damage exists but also where it is located and what type of damage is present. Maeda et al. highlighted that practical road management requires type-level damage information and introduced a large-scale smartphone-based road damage dataset with bounding-box annotations~[1]. Later, the Global Road Damage Detection Challenge further demonstrated the relevance of road damage detection across multiple countries and showed that YOLO-based approaches are strong baselines for this task~[2].
+
+Recent object detection systems, especially the YOLO family, are suitable for this project because they are designed for efficient single-stage detection. YOLO models directly predict bounding boxes and class probabilities from an input image, enabling faster inference than many two-stage detectors. In this project, four Ultralytics models are compared: YOLOv8n, YOLOv8s, YOLO11n, and YOLO11s. The nano variants are expected to be faster and lighter, while the small variants usually provide higher accuracy at the cost of more computation. The central question of the project is therefore not only which model gives the highest mAP, but also which model gives the best accuracy-speed trade-off for a realistic smart transportation scenario.
+
+The main contributions of this report are summarized as follows:
+\begin{enumerate}[label=(\arabic*), leftmargin=*]
+    \item A road damage detection pipeline is implemented using the Ultralytics framework and YOLO-format annotations.
+    \item Four YOLO variants, YOLOv8n, YOLOv8s, YOLO11n, and YOLO11s, are trained and evaluated using the same dataset split for fair comparison.
+    \item The models are compared using both accuracy-oriented metrics and efficiency-oriented metrics, including precision, recall, mAP, parameter count, inference time, and FPS.
+    \item Qualitative prediction examples and error cases are analyzed to explain the strengths and limitations of each model.
+\end{enumerate}
+
+% =====================================================================
+
+\chapter{Materials and Dataset}
+
+\section{Dataset Source}
+
+This project uses the \textit{road damage dét} dataset from Roboflow Universe. The dataset was exported from Roboflow on June 14, 2023 and contains 9,388 road images with object detection annotations in YOLOv8 format. The dataset source page is \url{https://universe.roboflow.com/baka-1ravj/road-damage-det}. According to the dataset metadata, the dataset is provided under the CC BY 4.0 license. Therefore, it can be used for academic experimentation as long as the source is properly acknowledged.
+
+The dataset is suitable for this project because it contains real road-surface damage patterns and is already organized for YOLO-based object detection. Each image is associated with one YOLO annotation file, where every object instance is represented by a class ID and a normalized bounding box. The dataset folder used in the project contains three standard subsets: \texttt{train}, \texttt{valid}, and \texttt{test}. The training subset is used for model optimization, the validation subset is used to monitor training performance and select the best checkpoint, and the test subset should be used for final unbiased evaluation.
+
+\begin{table}[H]
+\centering
+\caption{Dataset overview used in this project.}
+\label{tab:dataset_overview}
+\begin{tabular}{ll}
+\toprule
+\textbf{Item} & \textbf{Description} \\
+\midrule
+Dataset name & road damage dét, version 4 \\
+Dataset platform & Roboflow Universe \\
+Export date & June 14, 2023 \\
+Total number of images & 9,388 \\
+Annotation format & YOLOv8 object detection format \\
+Image preprocessing & Auto-orientation and resize to $640 \times 640$ \\
+Dataset split & train / valid / test folders \\
+License & CC BY 4.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Damage Classes and Object Distribution}
+
+The uploaded YOLO training outputs include the file \texttt{labels.jpg}, which summarizes the class distribution and bounding-box distribution. Based on this file, the dataset contains six damage categories: alligator cracking, edge cracking, longitudinal cracking, patching, rutting, and transverse cracking. The class distribution is not fully balanced. Longitudinal cracking, transverse cracking, and alligator cracking are the most frequent classes, while rutting, patching, and edge cracking have fewer instances. This imbalance is important because minority classes may obtain lower recall or less stable predictions.
+
+\begin{table}[H]
+\centering
+\caption{Class distribution extracted from the generated Ultralytics \texttt{labels.jpg} summary.}
+\label{tab:class_distribution}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Class} & \textbf{Number of Instances} & \textbf{Percentage} \\
+\midrule
+Alligator cracking & 5,720 & 24.09\% \\
+Edge cracking & 1,836 & 7.73\% \\
+Longitudinal cracking & 7,125 & 30.01\% \\
+Patching & 1,611 & 6.79\% \\
+Rutting & 1,255 & 5.29\% \\
+Transverse cracking & 6,193 & 26.09\% \\
+\midrule
+\textbf{Total} & \textbf{23,740} & \textbf{100.00\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth]{figures/dataset/YOLOv8s_labels.jpg}
+\caption{Dataset label analysis generated by Ultralytics. The figure shows the object instance distribution, bounding-box overlap pattern, normalized box center distribution, and width-height distribution.}
+\label{fig:dataset_labels}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth]{figures/dataset/YOLOv8s_train_batch0.jpg}
+\caption{Representative annotated training batch. This figure should be used in the Dataset section to demonstrate the appearance of road damage samples and their bounding-box annotations.}
+\label{fig:dataset_train_batch}
+\end{figure}
+
+\section{Annotation Format}
+
+The dataset follows the standard YOLO object detection annotation format. Each label file is a text file with one object instance per line:
+\begin{equation}
+\text{class\_id}\quad x_c \quad y_c \quad w \quad h,
+\end{equation}
+where $x_c$ and $y_c$ denote the normalized center coordinates of the bounding box, while $w$ and $h$ denote the normalized width and height. All four values are normalized by the image width and height, so they usually lie in the range $[0,1]$. This format is directly compatible with Ultralytics training scripts and allows the same dataset configuration file to be reused across all compared YOLO models.
+
+\section{Preprocessing and Data Augmentation}
+
+The Roboflow export applied auto-orientation and resized images to $640 \times 640$ pixels using a fill strategy with center crop. The dataset metadata also reports augmentation operations that create three versions of each source image, including horizontal flipping, vertical flipping, random cropping between 0\% and 17\%, and random rotation between $-40^{\circ}$ and $+40^{\circ}$. During model training, the Ultralytics configuration additionally uses its default augmentation settings, including HSV color augmentation, translation, scale augmentation, horizontal flip, mosaic, RandAugment, and random erasing. These transformations improve robustness to camera viewpoint changes, illumination differences, object scale variation, and road texture diversity.
+
+
+
+\chapter{Model Architecture and Proposed Method}
+% =====================================================================
+
+\section{Overall Detection Pipeline}
+
+The proposed system follows a standard object detection pipeline. First, a road image is given as input. The YOLO detector extracts multi-scale features, predicts bounding boxes and class probabilities, and applies non-maximum suppression to remove duplicate detections. The final output is an annotated image containing bounding boxes, class labels, and confidence scores.
+
+\begin{algorithm}[H]
+\caption{Road damage detection pipeline using Ultralytics YOLO}
+\label{alg:pipeline}
+\begin{algorithmic}[1]
+\STATE Load dataset configuration from \texttt{data.yaml}
+\STATE Select one model variant from \{YOLOv8n, YOLOv8s, YOLO11n, YOLO11s\}
+\STATE Load pretrained weights
+\STATE Train the model on the training set and monitor validation metrics
+\STATE Save the best model checkpoint based on validation performance
+\STATE Evaluate the best checkpoint on the fixed test set
+\STATE Generate prediction examples, confusion matrix, PR curve, F1 curve, and comparison tables
+\end{algorithmic}
+\end{algorithm}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.4cm,
+    box/.style={
+        rectangle,
+        draw,
+        rounded corners,
+        minimum width=3.2cm,
+        minimum height=1cm,
+        align=center
+    },
+    arrow/.style={
+        -{Stealth},
+        thick
+    }
+]
+
+\node[box] (input) {Input\\Road Image};
+\node[box, right=of input] (prep) {Preprocessing\\Resize to 640$\times$640};
+\node[box, right=of prep] (model) {YOLO Model\\v8n / v8s / 11n / 11s};
+\node[box, below=of model] (nms) {Non-Maximum\\Suppression};
+\node[box, left=of nms] (output) {Output\\Bounding Boxes\\Damage Labels};
+
+\draw[arrow] (input) -- (prep);
+\draw[arrow] (prep) -- (model);
+\draw[arrow] (model) -- (nms);
+\draw[arrow] (nms) -- (output);
+
+\end{tikzpicture}
+\caption{Proposed road damage detection pipeline.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{YOLO Object Detection Principle}
+
+YOLO is a single-stage detector. Instead of generating candidate proposals and classifying them in a second stage, YOLO predicts object locations and categories directly from dense feature maps. This design is suitable for real-time applications because it reduces inference complexity. For each predicted bounding box, the detector outputs localization information, a confidence score, and class probabilities. Non-maximum suppression is then used to keep the most confident prediction when multiple boxes overlap the same object.
+
+The intersection-over-union (IoU) between a predicted bounding box $B_p$ and a ground-truth bounding box $B_g$ is defined as:
+\begin{equation}
+\mathrm{IoU}(B_p, B_g)=\frac{|B_p \cap B_g|}{|B_p \cup B_g|}.
+\end{equation}
+IoU is used to determine whether a predicted box correctly matches a ground-truth object.
+
+\section{YOLOv8 Variants}
+
+YOLOv8 is an Ultralytics YOLO model family designed for object detection and other vision tasks. It provides different model scales, including nano and small variants. In this project, YOLOv8n and YOLOv8s are used. YOLOv8n is the lighter model and is expected to provide faster inference with fewer parameters. YOLOv8s is larger and is expected to produce stronger detection accuracy, especially for small or difficult damage patterns. YOLOv8 uses modern one-stage detection components such as convolutional feature extraction, multi-scale feature fusion, and an anchor-free detection head~[7,8].
+
+\section{YOLO11 Variants}
+
+YOLO11 is a newer Ultralytics model family designed to improve the accuracy-efficiency trade-off across multiple computer vision tasks. This project compares YOLO11n and YOLO11s against the YOLOv8 variants. YOLO11n is selected as a lightweight model for fast inference, while YOLO11s is selected as a stronger small-scale model. Recent architectural discussions of YOLO11 highlight components such as C3k2, SPPF, and attention-related feature processing modules, which aim to improve feature extraction and detection performance~[9,10]. In this project, YOLO11 is not claimed as a newly proposed architecture by the group; it is used as a model variant for fine-tuning and comparison.
+
+\begin{table}[H]
+\centering
+\caption{Comparison of YOLO model variants in terms of model scale, expected role, parameter count, and inference speed.}
+\label{tab:model_variants}
+\begin{tabular}{l l l c c}
+\toprule
+Model & Scale & Expected Role & Parameters & FPS \\
+\midrule
+YOLOv8n  & Nano  & Fast baseline              & 3.2M  & 16.30 \\
+YOLOv8s  & Small & Stronger YOLOv8 baseline   & 11.2M & 16.31 \\
+YOLO11n  & Nano  & Fast newer baseline        & 2.6M  & 13.65 \\
+YOLO11s  & Small & Stronger newer baseline    & 9.4M  & 13.78 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+
+\chapter{Experimental Setup}
+
+\section{Training Environment and Protocol}
+
+All four models were trained with the Ultralytics framework using pretrained YOLO weights. The training outputs were saved under separate folders for YOLOv8n, YOLOv8s, YOLO11n, and YOLO11s. To ensure a fair comparison, all models used the same image size, batch size, number of epochs, optimizer, validation setting, and augmentation configuration. The main difference between experiments is the selected model architecture and scale.
+
+\begin{table}[H]
+\centering
+\caption{Training configuration extracted from the uploaded \texttt{args.yaml} files.}
+\label{tab:training_config}
+\small
+\begin{tabularx}{\linewidth}{p{0.36\linewidth}X}
+\toprule
+\textbf{Setting} & \textbf{Value} \\
+\midrule
+Task & Object detection \\
+Framework & Ultralytics YOLO \\
+Models & YOLOv8n, YOLOv8s, YOLO11n, YOLO11s \\
+Input image size & $640 \times 640$ \\
+Epochs & 100 \\
+Batch size & 16 \\
+Device & NVIDIA GeForce RTX 4060 Laptop GPU with 8GB VRAM; Google Colab T4 GPU \\
+Workers & 4 \\
+Optimizer & AdamW \\
+Initial learning rate $lr_0$ & 0.001 \\
+Final learning-rate factor $lrf$ & 0.01 \\
+Momentum & 0.937 \\
+Weight decay & 0.0005 \\
+Patience & 20 epochs \\
+Cosine learning-rate schedule & Enabled \\
+Pretrained weights & Enabled \\
+Automatic mixed precision & Enabled \\
+Validation during training & Enabled \\
+Validation split & \texttt{val} \\
+IoU threshold for validation & 0.7 \\
+Maximum detections per image & 300 \\
+Random seed & 0 \\
+Deterministic mode & Enabled \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Augmentation Settings}
+
+The training arguments show that Ultralytics augmentation was enabled through the default training pipeline. The most relevant settings are summarized in Table~\ref{tab:augmentation_config}. These settings are useful for road damage detection because damage regions vary strongly in size, position, brightness, and local pavement texture.
+
+\begin{table}[H]
+\centering
+\caption{Main augmentation and regularization settings from the uploaded training configuration.}
+\label{tab:augmentation_config}
+\begin{tabular}{ll}
+\toprule
+\textbf{Setting} & \textbf{Value} \\
+\midrule
+HSV hue augmentation & 0.015 \\
+HSV saturation augmentation & 0.7 \\
+HSV value augmentation & 0.4 \\
+Translation & 0.1 \\
+Scale & 0.5 \\
+Horizontal flip probability & 0.5 \\
+Vertical flip probability & 0.0 \\
+Mosaic augmentation & 1.0 \\
+MixUp & 0.0 \\
+CutMix & 0.0 \\
+Auto augmentation & RandAugment \\
+Random erasing & 0.4 \\
+Close mosaic & Last 10 epochs \\
+Dropout & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Model Checkpoints and Output Files}
+
+Each model folder contains the same type of Ultralytics output files, including the training arguments, training curves, class/box label summary, confusion matrix, normalized confusion matrix, precision-recall curve, F1-confidence curve, precision-confidence curve, recall-confidence curve, validation prediction examples, and model checkpoints. The checkpoint \texttt{weights/best.pt} should be used for final inference and Streamlit deployment, while \texttt{weights/last.pt} records the model state at the final epoch.
+
+
+
+\chapter{Evaluation Metrics}
+% =====================================================================
+
+For object detection, model performance is evaluated using localization quality, classification correctness, and computational efficiency. The key metrics are precision, recall, F1-score, average precision (AP), mean average precision (mAP), inference time, FPS, and number of parameters.
+
+\section{Precision, Recall, and F1-score}
+
+Precision measures how many predicted positive detections are correct:
+\begin{equation}
+\mathrm{Precision}=\frac{TP}{TP+FP},
+\end{equation}
+where $TP$ is the number of true positives and $FP$ is the number of false positives. Recall measures how many ground-truth objects are successfully detected:
+\begin{equation}
+\mathrm{Recall}=\frac{TP}{TP+FN},
+\end{equation}
+where $FN$ is the number of false negatives. F1-score balances precision and recall:
+\begin{equation}
+\mathrm{F1}=\frac{2 \cdot \mathrm{Precision}\cdot \mathrm{Recall}}{\mathrm{Precision}+\mathrm{Recall}}.
+\end{equation}
+
+\section{mAP@0.5 and mAP@0.5:0.95}
+
+Average precision (AP) is computed from the precision-recall curve of a class. The mean average precision (mAP) is the mean of AP values across all classes. mAP@0.5 evaluates detections at an IoU threshold of 0.5, while mAP@0.5:0.95 averages AP over multiple IoU thresholds from 0.5 to 0.95. mAP@0.5:0.95 is stricter because it rewards both correct classification and accurate localization.
+
+\section{Efficiency Metrics}
+
+For smart transportation, a model must be accurate and efficient. Therefore, this report also considers:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Parameters:} number of trainable model parameters, indicating model size.
+    \item \textbf{Inference time:} average time required to process one image.
+    \item \textbf{FPS:} frames per second, calculated as $\mathrm{FPS}=1/\mathrm{inference\ time}$ when time is measured in seconds.
+    \item \textbf{Model weight size:} storage required for deployment.
+\end{itemize}
+
+% =====================================================================
+\chapter{Results}
+
+\section{Validation Metrics from Training Logs}
+
+The quantitative values in this section are extracted from the uploaded \texttt{results.csv} files of the four trained YOLO models. The selected row for each model is the epoch with the highest validation mAP@0.5:0.95. This is consistent with the usual checkpoint-selection criterion for object detection because mAP@0.5:0.95 is stricter than mAP@0.5 and better reflects localization quality.The quantitative values in this section are extracted from the uploaded \texttt{results.csv} files of the four trained YOLO models. The selected row for each model is the epoch with the highest validation mAP@0.5:0.95. This is consistent with the usual checkpoint-selection criterion for object detection because mAP@0.5:0.95 is stricter than mAP@0.5 and better reflects localization quality.
+
+It should be noted that the detection metrics in Tables~\ref{tab:validation_results} and~\ref{tab:final_epoch_results} are validation metrics extracted from Ultralytics training logs. The fixed test set containing 391 images was used for inference-speed benchmarking and qualitative prediction demonstrations. Therefore, the validation metrics are used for model selection, while the test set is used to evaluate deployment speed and practical inference behavior. The fixed test set containing 391 images was used for inference-speed benchmarking and qualitative prediction demonstrations. Therefore, the validation metrics are used for model selection, while the test set is used to evaluate deployment speed and practical inference behavior.
+
+\begin{table}[H]
+\centering
+\caption{Best validation results extracted from the uploaded \texttt{results.csv} files.}
+\label{tab:validation_results}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Model} & \textbf{Best Epoch} & \textbf{Precision} & \textbf{Recall} & \textbf{mAP@0.5} & \textbf{mAP@0.5:0.95} \\
+\midrule
+YOLOv8n & 91 & 0.7721 & 0.6906 & 0.7328 & 0.4981 \\
+YOLOv8s & 88 & \textbf{0.8104} & 0.7355 & 0.7789 & 0.5529 \\
+YOLO11n & 88 & 0.7456 & 0.7096 & 0.7504 & 0.5163 \\
+YOLO11s & 99 & 0.7835 & \textbf{0.7613} & \textbf{0.7896} & \textbf{0.5698} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Final-epoch validation results extracted from epoch 100 of each uploaded \texttt{results.csv} file.}
+\label{tab:final_epoch_results}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Model} & \textbf{Epoch} & \textbf{Precision} & \textbf{Recall} & \textbf{mAP@0.5} & \textbf{mAP@0.5:0.95} \\
+\midrule
+YOLOv8n & 100 & 0.7714 & 0.6908 & 0.7287 & 0.4972 \\
+YOLOv8s & 100 & 0.8065 & 0.7350 & 0.7763 & 0.5507 \\
+YOLO11n & 100 & 0.7308 & 0.7153 & 0.7493 & 0.5150 \\
+YOLO11s & 100 & 0.7892 & 0.7534 & 0.7891 & 0.5692 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:validation_results} shows that YOLO11s achieved the strongest overall result, with the highest recall, mAP@0.5, and mAP@0.5:0.95. YOLOv8s achieved the highest precision, indicating that it produced fewer false-positive detections than the other models at its best epoch. YOLO11n improved over YOLOv8n in both mAP@0.5 and mAP@0.5:0.95, suggesting that the newer nano model provides better localization and detection quality than the older nano baseline in this experiment.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/comparison/map_comparison.png}
+\caption{Comparison of mAP@0.5 and mAP@0.5:0.95 across the four YOLO models.}
+\label{fig:map_comparison}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/comparison/precision_recall_f1_comparison.png}
+\caption{Comparison of precision, recall, and F1-score across the four YOLO models at their best mAP@0.5:0.95 epochs.}
+\label{fig:prf1_comparison}
+\end{figure}
+
+\section{Training Curves}
+
+The training curves show the change of training losses, validation losses, precision, recall, mAP@0.5, and mAP@0.5:0.95 over 100 epochs. These curves are important for checking convergence and identifying overfitting. In all four experiments, the models completed the full 100 epochs and saved the best checkpoint according to validation performance.
+
+\begin{figure}[H]
+\centering
+
+\begin{subfigure}{1\linewidth}
+    \centering
+    \includegraphics[width=1\linewidth]{figures/training/YOLOv8n_results.png}
+    \caption{YOLOv8n}
+\end{subfigure}
+
+\vspace{0.3cm}
+
+\begin{subfigure}{1\linewidth}
+    \centering
+    \includegraphics[width=1\linewidth]{figures/training/YOLOv8s_results.png}
+    \caption{YOLOv8s}
+\end{subfigure}
+
+\caption{Training and validation curves of YOLOv8 models.}
+\label{fig:yolov8_training_curves}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+
+\begin{subfigure}{1\linewidth}
+    \centering
+    \includegraphics[width=1\linewidth]{figures/training/YOLO11n_results.png}
+    \caption{YOLO11n}
+\end{subfigure}
+
+\vspace{0.3cm}
+
+\begin{subfigure}{1\linewidth}
+    \centering
+    \includegraphics[width=1\linewidth]{figures/training/YOLO11s_results.png}
+    \caption{YOLO11s}
+\end{subfigure}
+
+\caption{Training and validation curves of YOLO11 models.}
+\label{fig:yolo11_training_curves}
+\end{figure}
+
+\section{Confusion Matrices}
+
+Confusion matrices are used to analyze class-level prediction behavior. They help identify which damage categories are recognized correctly and which categories are confused with each other. This is especially important in road damage detection because different crack types can have visually similar textures.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.95\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/confusion/YOLOv8n_confusion_matrix_normalized.png}
+    \caption{YOLOv8n}
+\end{subfigure}
+
+\vspace{0.3cm}
+
+\begin{subfigure}{0.95\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/confusion/YOLOv8s_confusion_matrix_normalized.png}
+    \caption{YOLOv8s}
+\end{subfigure}
+
+\caption{Normalized confusion matrices for YOLOv8-based models.}
+\label{fig:confusion_yolov8}
+\end{figure}
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.95\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/confusion/YOLO11n_confusion_matrix_normalized.png}
+    \caption{YOLO11n}
+\end{subfigure}
+
+\vspace{0.3cm}
+
+\begin{subfigure}{0.95\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/confusion/YOLO11s_confusion_matrix_normalized.png}
+    \caption{YOLO11s}
+\end{subfigure}
+
+\caption{Normalized confusion matrices for YOLO11-based models.}
+\label{fig:confusion_yolo11}
+\end{figure}
+
+\section{Precision-Recall and F1 Curves}
+
+The precision-recall curves summarize the relationship between precision and recall under different confidence thresholds. A curve closer to the upper-right region indicates better detection quality. The F1-confidence curves show the confidence threshold at which the balance between precision and recall is strongest.
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/curves/YOLOv8n_BoxPR_curve.png}
+    \caption{YOLOv8n}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/curves/YOLOv8s_BoxPR_curve.png}
+    \caption{YOLOv8s}
+\end{subfigure}
+
+\caption{Precision-recall curves for YOLOv8-based models.}
+\label{fig:pr_curves_yolov8}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/curves/YOLO11n_BoxPR_curve.png}
+    \caption{YOLO11n}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/curves/YOLO11s_BoxPR_curve.png}
+    \caption{YOLO11s}
+\end{subfigure}
+
+\caption{Precision-recall curves for YOLO11-based models.}
+\label{fig:pr_curves_yolo11}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/curves/YOLOv8n_BoxF1_curve.png}
+    \caption{YOLOv8n}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/curves/YOLOv8s_BoxF1_curve.png}
+    \caption{YOLOv8s}
+\end{subfigure}
+
+\caption{F1-confidence curves for YOLOv8-based models.}
+\label{fig:f1_curves_yolov8}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/curves/YOLO11n_BoxF1_curve.png}
+    \caption{YOLO11n}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/curves/YOLO11s_BoxF1_curve.png}
+    \caption{YOLO11s}
+\end{subfigure}
+
+\caption{F1-confidence curves for YOLO11-based models.}
+\label{fig:f1_curves_yolo11}
+\end{figure}
+
+\section{Prediction Examples}
+
+Qualitative prediction examples provide visual evidence of how each model localizes road damage regions. The following validation-batch predictions are produced by Ultralytics and should be used to demonstrate successful detections, missed detections, and localization behavior.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/predictions/YOLOv8n_val_batch0_pred.jpg}
+    \caption{YOLOv8n}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/predictions/YOLOv8s_val_batch0_pred.jpg}
+    \caption{YOLOv8s}
+\end{subfigure}
+
+\caption{Validation prediction examples generated by YOLOv8-based models.}
+\label{fig:prediction_examples_yolov8}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/predictions/YOLO11n_val_batch0_pred.jpg}
+    \caption{YOLO11n}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/predictions/YOLO11s_val_batch0_pred.jpg}
+    \caption{YOLO11s}
+\end{subfigure}
+
+\caption{Validation prediction examples generated by YOLO11-based models.}
+\label{fig:prediction_examples_yolo11}
+\end{figure}
+
+\section{Streamlit Web Demonstration}
+
+A local Streamlit web interface was developed to demonstrate the trained road damage detection models in an interactive environment. The interface allows users to compare model performance, upload road images, run inference using selected YOLO models, and visualize predicted bounding boxes with confidence scores. In addition, the application supports video-based inference to demonstrate the potential use of the system in practical road inspection scenarios.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/streamlit/streamlit_model_comparison.png}
+\caption{Streamlit model comparison interface showing validation metrics of YOLOv8n, YOLOv8s, YOLO11n, and YOLO11s.}
+\label{fig:streamlit_model_comparison}
+\end{figure}
+
+Figure~\ref{fig:streamlit_model_comparison} shows the model comparison page of the Streamlit application. The interface displays the performance table of the trained models, including precision, recall, mAP@0.5, and mAP@0.5:0.95. It also highlights YOLO11s as the best model according to mAP@0.5:0.95 and provides a bar chart for visual comparison.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/streamlit/streamlit_image_prediction.png}
+\caption{Streamlit image prediction example using a trained YOLO model. The uploaded road image is shown on the left, while the prediction result with a detected pothole is shown on the right.}
+\label{fig:streamlit_image_prediction}
+\end{figure}
+
+Figure~\ref{fig:streamlit_image_prediction} presents an image-level inference example. The uploaded road image contains a visually damaged road region, and the selected YOLO model detects it as a pothole with a confidence score of 0.17. This Streamlit FPS is lower than the benchmark FPS because it includes application overhead such as image loading, visualization, and web interface rendering. This result confirms that the trained model can be integrated into a user-facing application and can produce visual predictions on custom uploaded images.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/streamlit/streamlit_video_prediction.png}
+\caption{Video prediction example generated by the Streamlit demonstration. The trained model detects pothole and alligator cracking regions in a road video frame.}
+\label{fig:streamlit_video_prediction}
+\end{figure}
+
+Figure~\ref{fig:streamlit_video_prediction} shows an example frame from the video prediction output. The model successfully detects multiple road damage regions, including potholes with confidence scores of 0.56 and 0.77, and an alligator cracking region with a confidence score of 0.20. This demonstrates that the system can process video input and produce frame-level road damage predictions. However, the confidence values also show that real-world video inference is more challenging than validation-image prediction because video frames may contain motion blur, lighting variation, road texture changes, and camera perspective differences.
+
+Overall, the Streamlit demonstration provides qualitative evidence that the trained YOLO models can be used in a practical road damage inspection interface. It supports model comparison, image inference, video inference, and visual output inspection. This makes the project more suitable for real-world smart transportation demonstration and in-class presentation.
+
+\section{Correct and Incorrect Prediction Analysis}
+
+The qualitative results show that the trained models perform better when road damage regions are visually clear, high-contrast, and located near the center of the image. Correct detections usually occur for obvious potholes, visible alligator cracking patterns, and long crack regions that occupy a sufficient portion of the image. These cases are easier for the detector because the damage texture is distinguishable from the surrounding road surface.
+
+However, some incorrect predictions can occur when the road texture is visually similar to damage. For example, wet pavement, repaired asphalt, shadows, gravel, or low-contrast surfaces may be detected as potholes or cracking regions. Small cracks may also be missed after resizing the image to $640 \times 640$ because they occupy only a small number of pixels. In the Streamlit image example, the detected pothole has a relatively low confidence score of 0.17, which indicates that custom real-world images can be more challenging than validation images. In the video example, the model detects pothole regions with higher confidence scores of 0.56 and 0.77, but it also shows that video inference is affected by camera motion, blur, lighting variation, and road texture changes.
+
+These observations suggest that the model is useful for demonstrating road damage detection, but further improvement would require more diverse real-world images and videos, better handling of class imbalance, and additional evaluation under different weather, lighting, and camera-view conditions.
+
+\clearpage
+\justifying
+\chapter{Discussion}
+
+\section{Overall Model Comparison}
+
+The experimental results show a clear performance difference between the four YOLO variants. Among all models, YOLO11s achieved the best overall validation performance, with the highest mAP@0.5 of 0.7896 and the highest mAP@0.5:0.95 of 0.5698. It also obtained the highest recall of 0.7613 at its best epoch. This result indicates that YOLO11s is the strongest model in this experiment for detecting road damage objects and is especially useful when reducing missed detections is important.
+
+YOLOv8s achieved the highest precision of 0.8104. This means YOLOv8s produced the most reliable positive detections among the four models at its best epoch. In practical terms, a higher precision model is useful when false alarms are costly, for example when road maintenance staff need to verify automatically generated damage reports. However, YOLOv8s had lower recall and lower mAP@0.5:0.95 than YOLO11s, so it missed more objects and produced slightly weaker localization performance overall.
+
+The nano models show the expected trade-off between lightweight design and accuracy. YOLOv8n obtained an mAP@0.5:0.95 of 0.4981, while YOLO11n improved this value to 0.5163. YOLO11n also achieved a higher mAP@0.5 than YOLOv8n. This suggests that, at the nano scale, YOLO11n provides better detection quality than YOLOv8n in this project. However, YOLO11n did not reach the accuracy of the small models, which is expected because nano models have less representational capacity.
+
+\section{Accuracy-Speed Trade-off}
+
+The speed benchmark was conducted on the fixed test set containing 391 images using the same hardware environment and an input image size of $640\times640$. The results show that the YOLOv8-based models were faster than the YOLO11-based models in this experiment. YOLOv8s achieved the highest throughput with 16.31 FPS and the lowest average inference time of 61.32 ms per image, followed very closely by YOLOv8n with 16.30 FPS and 61.36 ms per image. The difference between YOLOv8n and YOLOv8s is extremely small, so they can be considered similar in speed under this benchmark. YOLO11n and YOLO11s were slower, reaching 13.65 FPS and 13.78 FPS, respectively. Therefore, although YOLO11s achieved the highest detection accuracy, YOLOv8s provided the best practical balance between speed and accuracy because it combined the fastest measured inference speed, the highest precision, and the second-best mAP@0.5:0.95.
+
+\section{Effect of Model Scale}
+
+Comparing models within the same generation confirms that larger model scale improves detection performance. YOLOv8s outperformed YOLOv8n by increasing mAP@0.5:0.95 from 0.4981 to 0.5529. Similarly, YOLO11s outperformed YOLO11n by increasing mAP@0.5:0.95 from 0.5163 to 0.5698. This pattern indicates that the small models can extract richer visual features and better handle the variability of road damage appearance. Road damage objects often have irregular shapes, thin crack patterns, low contrast, and confusing background textures; therefore, additional model capacity helps improve both classification and localization.
+
+\section{YOLOv8 versus YOLO11}
+
+When comparing model generations at the same scale, YOLO11 improved the mAP@0.5:0.95 score over YOLOv8 in both nano and small settings. YOLO11n improved over YOLOv8n by approximately 0.0182 absolute mAP@0.5:0.95, and YOLO11s improved over YOLOv8s by approximately 0.0169 absolute mAP@0.5:0.95. This improvement is not extremely large, but it is consistent across both scales. Therefore, the results support the conclusion that YOLO11 provides a better accuracy baseline for this road damage dataset than YOLOv8 under the same training configuration.
+
+\section{Class Imbalance and Error Sources}
+
+The dataset distribution shows that rutting, patching, and edge cracking have fewer instances than longitudinal cracking, transverse cracking, and alligator cracking. This imbalance can affect the classifier because models usually learn frequent classes more reliably. In addition, several damage classes can be visually similar. For example, longitudinal cracking and transverse cracking are both thin crack structures, while alligator cracking can overlap visually with dense crack patterns. Patching can also be confused with normal pavement texture or repaired road surfaces. These similarities may explain class confusion in the confusion matrices.
+
+Road damage detection is also affected by visual factors such as lighting variation, shadows, road markings, camera perspective, motion blur, and low contrast. Small or distant cracks may occupy very few pixels after resizing to $640 \times 640$, making them difficult to detect. Irregular damage boundaries can also make bounding-box localization challenging. For these reasons, mAP@0.5:0.95 is lower than mAP@0.5 for all models, because the stricter metric penalizes imperfect localization more heavily.
+
+\section{Final Model Recommendation}
+
+Based on both accuracy and speed evidence, YOLO11s is recommended when the main priority is maximum detection accuracy. It achieved the highest recall, mAP@0.5, and mAP@0.5:0.95 among the four trained models, making it suitable for road inspection scenarios where missing real damage regions is more serious than producing a small number of false alarms. However, YOLOv8s is recommended for practical deployment scenarios where both accuracy and inference speed are important. YOLOv8s achieved the highest FPS of 16.31, the lowest inference time of 61.32 ms per image, and the highest precision, while still maintaining competitive mAP performance. Therefore, the final choice depends on the deployment objective: YOLO11s for maximum accuracy, and YOLOv8s for the best speed-accuracy trade-off.
+
+\section{Supporting Evidence for Discussion}
+
+The discussion section refers to the main experimental evidence presented in the Results section. 
+Table~\ref{tab:validation_results} summarizes the quantitative comparison among the four YOLO models, including precision, recall, mAP@0.5, and mAP@0.5:0.95. 
+Table~\ref{tab:model_variants} further compares the model scale, parameter count, and measured inference speed.
+
+In addition, Figure~\ref{fig:map_comparison} provides a visual comparison of mAP scores, while Figure~\ref{fig:prf1_comparison} compares precision, recall, and F1-score across models. 
+The normalized confusion matrices in Figures~\ref{fig:confusion_yolov8} and~\ref{fig:confusion_yolo11} are used to analyze class-level detection behavior and possible class imbalance effects. 
+Finally, the qualitative prediction examples in Figures~\ref{fig:prediction_examples_yolov8} and~\ref{fig:prediction_examples_yolo11} illustrate how the trained models localize road damage regions using bounding boxes and class labels.
+
+
+\chapter{Conclusion}
+% =====================================================================
+
+This project studied road damage detection for smart transportation using four Ultralytics YOLO variants: YOLOv8n, YOLOv8s, YOLO11n, and YOLO11s. The task was formulated as an object detection problem in which each model predicts bounding boxes and damage classes from road images. The report presented the dataset preparation process, YOLO-format annotations, training configuration, model comparison protocol, evaluation metrics, validation results, and inference speed benchmark. Among the four models, YOLO11s achieved the best overall detection accuracy, with the highest mAP@0.5 of 0.7896 and the highest mAP@0.5:0.95 of 0.5698. YOLOv8s achieved the highest precision of 0.8104 and the best measured inference speed of 16.31 FPS. These results indicate that YOLO11s is the best accuracy-oriented model, while YOLOv8s is the most suitable model when both speed and accuracy are considered.
+
+\begin{table}[H]
+\centering
+\caption{Inference speed comparison on the test set.}
+\label{tab:inference_speed}
+\begin{tabular}{lcccc}
+\toprule
+Model & Number of Images & Total Time (s) & FPS & Inference Time (ms/image) \\
+\midrule
+YOLOv8n  & 391 & 23.9913 & 16.30 & 61.36 \\
+YOLOv8s  & 391 & 23.9774 & 16.31 & 61.32 \\
+YOLO11n  & 391 & 28.6426 & 13.65 & 73.25 \\
+YOLO11s  & 391 & 28.3758 & 13.78 & 72.57 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The inference speed results confirm that the deployment decision should not be based only on parameter count. Although YOLO11n and YOLO11s have fewer parameters than their YOLOv8 counterparts, they were slower on the tested hardware. In contrast, YOLOv8s achieved the fastest measured FPS while keeping strong detection accuracy. Therefore, YOLO11s should be selected for maximum detection performance, whereas YOLOv8s is more appropriate for a real-time smart transportation system where fast inference and reliable predictions are both required.
+
+A local Streamlit interface was also implemented to demonstrate the trained models through model comparison, image prediction, and video prediction. This interface supports interactive inspection of model outputs and provides a practical demonstration for the final presentation.
+
+Future work can improve the project in several directions. First, additional road images should be collected under different weather, lighting, and road conditions to improve generalization. Second, class imbalance should be reduced through data collection, augmentation, or loss reweighting. Third, model deployment can be tested on video input or an edge device to evaluate real-time performance in a more realistic smart transportation scenario. Finally, segmentation-based annotations could be explored for more precise localization of irregular damage regions.
+
+
+% =====================================================================
+\chapter*{References}
+\addcontentsline{toc}{chapter}{References}
+
+\begin{enumerate}[label={[\arabic*]}]
+    \item H. Maeda, Y. Sekimoto, T. Seto, T. Kashiyama, and H. Omata, 
+    ``Road Damage Detection Using Deep Neural Networks with Images Captured Through a Smartphone,'' 
+    \textit{arXiv preprint arXiv:1801.09454}, 2018.
+
+    \item D. Arya, H. Maeda, S. K. Ghosh, D. Toshniwal, H. Omata, T. Kashiyama, and Y. Sekimoto, 
+    ``Global Road Damage Detection: State-of-the-art Solutions,'' 
+    \textit{arXiv preprint arXiv:2011.08740}, 2020.
+
+    \item K. Doshi and Y. Yilmaz, 
+    ``Road Damage Detection using Deep Ensemble Learning,'' 
+    \textit{arXiv preprint arXiv:2011.00728}, 2020.
+
+    \item J. Redmon, S. Divvala, R. Girshick, and A. Farhadi, 
+    ``You Only Look Once: Unified, Real-Time Object Detection,'' 
+    in \textit{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, 
+    2016, pp. 779--788.
+
+    \item A. Bochkovskiy, C.-Y. Wang, and H.-Y. M. Liao, 
+    ``YOLOv4: Optimal Speed and Accuracy of Object Detection,'' 
+    \textit{arXiv preprint arXiv:2004.10934}, 2020.
+
+    \item T.-Y. Lin et al., 
+    ``Microsoft COCO: Common Objects in Context,'' 
+    in \textit{European Conference on Computer Vision (ECCV)}, 
+    2014, pp. 740--755.
+
+    \item Ultralytics, 
+    ``YOLOv8 Documentation,'' 
+    2023. [Online]. Available: \url{https://docs.ultralytics.com/models/yolov8/}. 
+    Accessed: June 7, 2026.
+
+    \item M. Yaseen, 
+    ``What is YOLOv8: An In-Depth Exploration of the Internal Features of the Next-Generation Object Detector,'' 
+    \textit{arXiv preprint arXiv:2408.15857}, 2024.
+
+    \item Ultralytics, 
+    ``YOLO11 Documentation,'' 
+    2024. [Online]. Available: \url{https://docs.ultralytics.com/models/yolo11/}. 
+    Accessed: June 7, 2026.
+
+    \item R. Khanam and M. Hussain, 
+    ``YOLOv11: An Overview of the Key Architectural Enhancements,'' 
+    \textit{arXiv preprint arXiv:2410.17725}, 2024.
+
+    \item Roboflow, 
+    ``Road Damage Detection Dataset,'' 
+    2024. [Online]. Available: \url{https://universe.roboflow.com/baka-1ravj/road-damage-det}. 
+    Accessed: June 7, 2026.
+\end{enumerate}
+
+\end{document}

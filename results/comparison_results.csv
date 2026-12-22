@@ -1,0 +1,5 @@
+model,epochs_trained,precision,recall,mAP50,mAP50_95,best_weight,end_to_end_fps,end_to_end_ms_per_img
+YOLOv8n,100,0.77136,0.69079,0.72868,0.49721,weights/YOLOv8n/best.pt,16.3,61.36
+YOLOv8s,100,0.80648,0.73498,0.7763,0.55066,weights/YOLOv8s/best.pt,16.31,61.32
+YOLO11n,100,0.73081,0.71526,0.74931,0.51495,weights/YOLO11n/best.pt,13.65,73.25
+YOLO11s,100,0.78923,0.75339,0.78906,0.56919,weights/YOLO11s/best.pt,13.78,72.57
