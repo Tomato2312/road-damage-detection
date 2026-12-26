@@ -20,6 +20,8 @@ except Exception:
 
 try:
     from ultralytics import YOLO
+
+    from video_analysis import analyze_video
 except Exception as exc:
     YOLO = None
     ULTRALYTICS_IMPORT_ERROR = exc
@@ -187,7 +189,7 @@ def draw_metric_cards(df: pd.DataFrame) -> None:
 def show_validation_artifacts(project_dir: str, model_name: str) -> None:
     search_dirs = artifact_search_dirs(project_dir, model_name)
     st.caption(
-        "Validation charts exported from Ultralytics training and evaluation runs."
+        "Confusion matrices and PR/F1 curves: Czech test split. Training curves: validation split."
     )
 
     tabs = st.tabs(["Confusion Matrix", "PR / F1 Curves", "Training Curves"])
@@ -259,83 +261,68 @@ def predict_image(model, image_path: str, conf: float, imgsz: int, device: str):
     return annotated_rgb, elapsed, fps, results[0]
 
 
-def open_video_writer(output_path: str, fps: float, width: int, height: int):
-    if cv2 is None:
-        raise RuntimeError(f"OpenCV import failed: {CV2_IMPORT_ERROR}")
-    # Try H.264 first so browsers can play output inline; fall back to mp4v.
-    for codec in ("avc1", "mp4v"):
-        writer = cv2.VideoWriter(
-            output_path, cv2.VideoWriter_fourcc(*codec), fps, (width, height)
+def show_video_report(info: dict) -> None:
+    damages = info["damages"]
+    st.success(f"Found {len(damages)} distinct damage(s) with {info['model']}.")
+
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Distinct damages", len(damages))
+    c2.metric("Frames", info["frames"])
+    c3.metric("Elapsed", f"{info['elapsed_sec']:.2f} s")
+    c4.metric("Pipeline FPS", f"{info['pipeline_fps']:.2f}")
+
+    output_path = info["output_path"]
+    st.video(str(output_path))
+    d1, d2 = st.columns(2)
+    with output_path.open("rb") as video_file:
+        d1.download_button("Download annotated video", video_file, output_path.name)
+    d2.download_button(
+        "Download damage list (CSV)",
+        damages.to_csv(index=False).encode("utf-8"),
+        f"{output_path.stem}.csv",
+        "text/csv",
+    )
+
+    if damages.empty:
+        st.info("No damage was tracked above the current confidence threshold.")
+        return
+
+    left, right = st.columns(2)
+    with left:
+        st.subheader("Damages by class")
+        st.bar_chart(damages["class"].value_counts())
+    with right:
+        st.subheader("Damages over time")
+        st.scatter_chart(
+            damages, x="first_sec", y="class", color="class",
+            x_label="First seen (s)", y_label="",
         )
-        if writer.isOpened():
-            return writer
-        writer.release()
-    raise RuntimeError("Could not initialize OpenCV VideoWriter for MP4 output.")
 
+    st.subheader("Damage list")
+    st.dataframe(damages, width="stretch", hide_index=True)
 
-def predict_video(
-    model, video_path: str, output_path: str, conf: float, imgsz: int, device: str
-) -> dict:
-    if cv2 is None:
-        raise RuntimeError(f"OpenCV import failed: {CV2_IMPORT_ERROR}")
-    cap = cv2.VideoCapture(video_path)
-    if not cap.isOpened():
-        raise RuntimeError("Cannot open uploaded video.")
-
-    width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-    height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-    input_fps = cap.get(cv2.CAP_PROP_FPS)
-    if input_fps <= 0:
-        input_fps = 25.0
-
-    writer = open_video_writer(output_path, input_fps, width, height)
-
-    frame_count = 0
-    total_detections = 0
-    start = time.perf_counter()
-    progress = st.progress(0.0)
-    max_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-
-    try:
-        while True:
-            ret, frame = cap.read()
-            if not ret:
-                break
-
-            results = model.predict(
-                frame, conf=conf, imgsz=imgsz, device=device, verbose=False
-            )
-            if results[0].boxes is not None:
-                total_detections += len(results[0].boxes)
-            writer.write(results[0].plot())
-            frame_count += 1
-
-            if max_frames > 0:
-                progress.progress(min(frame_count / max_frames, 1.0))
-    finally:
-        cap.release()
-        writer.release()
-        progress.empty()
-
-    elapsed = time.perf_counter() - start
-    pipeline_fps = frame_count / elapsed if elapsed > 0 else 0.0
-    return {
-        "frames": frame_count,
-        "detections": total_detections,
-        "elapsed_sec": elapsed,
-        "pipeline_fps": pipeline_fps,
-        "input_video_fps": input_fps,
-        "output_path": output_path,
-    }
+    st.subheader("Best view of each damage")
+    cols = st.columns(4)
+    for idx, (row, crop) in enumerate(
+        zip(damages.to_dict("records"), info["crops"], strict=True)
+    ):
+        cols[idx % 4].image(
+            crop,
+            channels="BGR",
+            caption=(
+                f"#{row['id']} {row['class']} at {row['first_sec']:.1f}s "
+                f"({row['max_confidence']:.2f})"
+            ),
+            width="stretch",
+        )
 
 
 st.sidebar.title("Configuration")
-project_dir = st.sidebar.text_input("Project directory", value=DEFAULT_PROJECT_DIR)
+project_dir = DEFAULT_PROJECT_DIR
 paths = get_project_paths(project_dir)
 
 model_name = st.sidebar.selectbox("Model", MODEL_NAMES, index=3)
-default_weight = find_best_weight(project_dir, model_name)
-weight_path = st.sidebar.text_input("Weight path", value=str(default_weight))
+weight_path = str(find_best_weight(project_dir, model_name))
 
 imgsz = st.sidebar.select_slider(
     "Image size", options=[320, 416, 512, 640, 768, 960], value=640
@@ -350,7 +337,7 @@ st.sidebar.caption(f"Resolved device: {device}")
 st.title("Road Damage Detection")
 st.caption(
     "Comparative evaluation and interactive inference for YOLOv8 and YOLO11 "
-    "across 7 road damage classes."
+    "across 4 road damage classes."
 )
 
 inference_errors: list[str] = []
@@ -364,21 +351,20 @@ if not inference_ready:
     st.warning(
         "Inference dependencies missing: "
         + ", ".join(inference_errors)
-        + ". Comparison tables and validation charts remain available; "
+        + ". Comparison tables and evaluation charts remain available; "
         "install requirements.txt to enable live detection."
     )
 
 weight_exists = Path(weight_path).exists()
 if not weight_exists:
     st.warning(f"Weight file not found: {weight_path}")
-    st.info("Update the project directory or weight path in the sidebar before running inference.")
 
 main_tabs = st.tabs(
     [
         "Model Comparison",
         "Image Detection",
         "Video Detection",
-        "Validation Charts",
+        "Evaluation Charts",
         "Project Status",
     ]
 )
@@ -388,6 +374,7 @@ with main_tabs[0]:
     comparison_df = load_comparison_table(project_dir)
 
     if comparison_df is not None and not comparison_df.empty:
+        st.caption("Scores on Czech roads, a country not used in training.")
         draw_metric_cards(comparison_df)
         st.dataframe(comparison_df, width="stretch")
 
@@ -398,6 +385,7 @@ with main_tabs[0]:
                 "mAP50",
                 "precision",
                 "recall",
+                "inference_ms",
                 "end_to_end_fps",
                 "end_to_end_ms_per_img",
             ]
@@ -421,7 +409,7 @@ with main_tabs[1]:
     )
 
     if uploaded_image is None:
-        st.info("Upload a road surface image to detect cracking, potholes, patching, or rutting.")
+        st.info("Upload a road surface image to detect cracking or potholes.")
     else:
         col1, col2 = st.columns(2)
         with col1:
@@ -468,7 +456,7 @@ with main_tabs[2]:
     )
 
     if uploaded_video is None:
-        st.info("Upload a road inspection video to run frame-by-frame detection.")
+        st.info("Upload a road inspection video to track damage and count each one once.")
     else:
         st.video(uploaded_video)
 
@@ -482,30 +470,38 @@ with main_tabs[2]:
             )
             output_dir = paths["results"] / "streamlit_video_outputs"
             output_dir.mkdir(parents=True, exist_ok=True)
-            output_path = str(output_dir / f"{model_name}_{int(time.time())}.mp4")
+            output_stem = output_dir / f"{model_name}_{time.time_ns()}"
+            st.session_state.pop("video_report", None)
+            progress = st.progress(0.0)
 
             try:
-                with st.spinner(f"Running {model_name} across video frames..."):
-                    model = load_model(weight_path)
-                    info = predict_video(
-                        model, temp_video_path, output_path, conf, imgsz, device
+                with st.spinner(f"Tracking damage with {model_name}..."):
+                    info = analyze_video(
+                        weight_path,
+                        temp_video_path,
+                        output_stem,
+                        conf,
+                        imgsz,
+                        device,
+                        progress.progress,
                     )
             except Exception as exc:
                 st.error(f"Video detection failed: {exc}")
             else:
-                st.success("Video detection completed.")
-                c1, c2, c3, c4 = st.columns(4)
-                c1.metric("Frames", info["frames"])
-                c2.metric("Detections", info["detections"])
-                c3.metric("Elapsed", f"{info['elapsed_sec']:.2f} s")
-                c4.metric("Pipeline FPS", f"{info['pipeline_fps']:.2f}")
-                st.video(info["output_path"])
-                st.caption(f"Saved output: {info['output_path']}")
+                # Kept in the session so download clicks do not discard the report.
+                st.session_state["video_report"] = {
+                    **info, "model": model_name, "file_id": uploaded_video.file_id
+                }
             finally:
+                progress.empty()
                 Path(temp_video_path).unlink(missing_ok=True)
 
+        report = st.session_state.get("video_report")
+        if report is not None and report["file_id"] == uploaded_video.file_id:
+            show_video_report(report)
+
 with main_tabs[3]:
-    st.header("Validation Charts")
+    st.header("Evaluation Charts")
     show_validation_artifacts(project_dir, model_name)
 
 with main_tabs[4]:
