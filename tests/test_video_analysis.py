@@ -20,7 +20,7 @@ def test_one_damage_over_many_frames_counts_once():
         log.add(7, "pothole", 0.5 + i / 100, i / 10, CROP + i)
     table, crops = log.summary()
     assert table.to_dict("records") == [
-        {"id": 1, "class": "pothole", "first_sec": 0.0, "last_sec": 2.9,
+        {"id": 7, "class": "pothole", "first_sec": 0.0, "last_sec": 2.9,
          "frames": 30, "max_confidence": 0.79}
     ]
     assert (crops[0] == 29).all()

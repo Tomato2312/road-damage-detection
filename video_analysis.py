@@ -1,3 +1,4 @@
+import threading
 import time
 from collections import defaultdict
 from collections.abc import Callable
@@ -9,6 +10,8 @@ import pandas as pd
 from ultralytics import YOLO
 
 MIN_TRACK_FRAMES = 3
+# Ultralytics keeps one global ID counter, so two videos tracked at once would mix IDs.
+TRACKER_LOCK = threading.Lock()
 DAMAGE_COLUMNS = [
     "id", "class", "first_sec", "last_sec", "frames", "max_confidence",
 ]
@@ -35,18 +38,19 @@ class DamageLog:
 
     def summary(self, min_frames: int = MIN_TRACK_FRAMES) -> tuple[pd.DataFrame, list[np.ndarray]]:
         """Return the damage table and the best BGR crop for each row."""
-        kept = [t for t in self._tracks.values() if t["frames"] >= min_frames]
+        # The ID matches the one drawn on the video, so numbers can have gaps.
+        kept = [{"id": i, **t} for i, t in self._tracks.items() if t["frames"] >= min_frames]
         kept.sort(key=lambda t: t["first"])
         rows = [
             {
-                "id": number,
+                "id": t["id"],
                 "class": max(t["votes"], key=t["votes"].get),
                 "first_sec": round(t["first"], 2),
                 "last_sec": round(t["last"], 2),
                 "frames": t["frames"],
                 "max_confidence": round(t["conf"], 4),
             }
-            for number, t in enumerate(kept, start=1)
+            for t in kept
         ]
         return pd.DataFrame(rows, columns=DAMAGE_COLUMNS), [t["crop"] for t in kept]
 

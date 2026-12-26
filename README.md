@@ -4,6 +4,23 @@ Object detection benchmark and Streamlit inspection app for four types of road d
 
 **Main finding:** `mAP@50` falls from about 0.60 on familiar countries to about 0.16 on the unseen one. These models are not ready to survey roads in a new region without local training data.
 
+## Demo
+
+![First 8 seconds of a road survey video with tracked potholes](docs/demo/road_survey.webp)
+
+`YOLO11s` on a 30-second video filmed from a car. The preview shows the first 8 seconds, cropped above the dashboard. See the [full output video](docs/demo/road_survey.mp4) and the [damage list (CSV)](docs/demo/road_survey.csv).
+
+| Damage | Distinct damages tracked | Highest confidence |
+| :--- | ---: | ---: |
+| Pothole | 18 | 0.71 |
+| Alligator cracking | 1 | 0.61 |
+
+Each damage keeps one ID across frames: pothole `42` appears in 54 frames and is counted once. The list is not complete. Many water-filled potholes in this video are not detected, and the count has not been compared with a manual one.
+
+The app takes a photo or video and shows the marked result next to a summary (example photo from RDD2022, CC BY-SA 4.0):
+
+![App showing a road photo with three detected cracks and a results panel](docs/demo/app.jpg)
+
 ## Dataset and Classes
 
 [RDD2022](https://doi.org/10.6084/m9.figshare.21431547) by Arya et al., images licensed CC BY-SA 4.0. Four damage classes are used: `longitudinal cracking` (D00), `transverse cracking` (D10), `alligator cracking` (D20), and `pothole` (D40).
@@ -58,8 +75,9 @@ The first version used seven classes from `baka-1ravj/road-damage-det` on Robofl
 
 ```text
 road-damage-detection/
-├── app.py                                      # Streamlit comparison and inference app
+├── app.py                                      # Streamlit photo and video inspection app
 ├── video_analysis.py                           # Damage tracking and video report
+├── docs/demo/                                  # Demo video, damage list, and app screenshot
 ├── tests/                                      # Tests for video damage counting
 ├── requirements.txt
 ├── weights/
@@ -108,18 +126,12 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-The app reads weights from `weights/<MODEL>/best.pt`, metrics from `results/comparison_results.csv`, and charts from `results/charts/<MODEL>/`. You can choose the model, CPU or CUDA, confidence threshold, and image size (`320` to `960`).
+Upload a road photo or video on the single page and the analysis starts by itself. The app runs `YOLO11s` from `weights/YOLO11s/best.pt` at a confidence threshold of `0.25`, on the GPU when one is available. To use another model or threshold, change `MODEL_NAME` or `CONFIDENCE` at the top of `app.py`.
 
-### Video survey report
+- **Photo** (JPG, PNG, BMP, WebP): the marked photo and the number of damages of each type.
+- **Video** (MP4, AVI, MOV, MKV): the marked video, plus a list of distinct damages with first and last appearance, confidence, and a snapshot of each. The video and the list (CSV) can be downloaded.
 
-Upload an MP4, AVI, MOV, or MKV video in the **Video Detection** tab. The app tracks each damage across frames, so a pothole visible in 60 frames counts once. The report contains:
-
-- the annotated video
-- counts by class and a timeline
-- a table with first and last appearance, confidence, and a snapshot of each damage
-- video and CSV downloads
-
-Counting has been checked on a synthetic clip, not on real vehicle footage. A damage that leaves the frame for a long time and returns may be counted twice.
+Each damage is tracked across video frames, so a pothole visible in 60 frames counts once. It has been run on real vehicle footage (see [Demo](#demo)), but the count has not been compared with a manual one. A damage that leaves the frame for a long time and returns may be counted twice.
 
 ### Tests
 
